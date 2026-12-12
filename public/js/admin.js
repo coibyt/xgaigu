@@ -482,7 +482,7 @@ SECTIONS.telegram = async () => {
       const d = await api('/admin/tg-stats');
       const cell = (label, x) => td(label, h('b', {}, String(x.clicks)), h('span', { class: 'muted', style: 'font-size:12px' }, ' lượt · ' + x.people + ' người'));
       statsBody.replaceChildren(...(d.links.length ? d.links.map((l, i) => h('tr', {},
-        td('Link nhóm', (l.active ? 'Nhóm ' + (i + 1) + ': ' : '(link cũ) '), h('a', { href: l.url, target: '_blank', rel: 'noopener', class: 'adm-link adm-break' }, l.url.replace(/^https:\/\//, ''))),
+        td('Link nhóm', (l.support ? 'Chat hỗ trợ: ' : l.active ? 'Nhóm ' + (i + 1) + ': ' : '(link cũ) '), h('a', { href: l.url, target: '_blank', rel: 'noopener', class: 'adm-link adm-break' }, l.url.replace(/^https:\/\//, ''))),
         cell('Hôm nay', l.today), cell('7 ngày', l.week), cell('Tổng', l.total))) : [h('tr', {}, h('td', { colspan: 4, class: 'muted' }, 'Chưa có lượt bấm nào.'))]));
       statsNote.textContent = 'Hôm nay là ' + vnDate(d.today) + ' (giờ Việt Nam). “Người” = số thiết bị khác nhau đã bấm.';
     } catch (e) { fail(e); }
@@ -498,7 +498,20 @@ SECTIONS.telegram = async () => {
       toast(r.telegrams.length ? 'Đã lưu ' + r.telegrams.length + ' nhóm Telegram' : 'Đã ẩn nút Telegram');
     } catch (e) { fail(e); }
   };
+  const sup = h('input', { type: 'text', inputmode: 'url', autocapitalize: 'off', placeholder: 'https://t.me/ten_nhom_ho_tro', 'aria-label': 'Link nhóm hỗ trợ' });
+  api('/site-config').then((c) => { sup.value = c.support || ''; }).catch(() => {});
+  const saveSup = async () => {
+    try {
+      const r = await api('/admin/support', { method: 'PUT', body: { url: sup.value.trim() } });
+      S.conf = { ...(S.conf || {}), support: r.url }; sup.value = r.url; window.XG.supportFab(); loadTgStats();
+      toast(r.url ? 'Đã lưu, nút “Chat hỗ trợ” đã hiện trên website' : 'Đã ẩn nút “Chat hỗ trợ”');
+    } catch (e) { fail(e); }
+  };
   return [
+    panel('💬 Nút “Chat hỗ trợ” bên cạnh trang', 'Dán link nhóm Telegram nơi bạn hỗ trợ khách. Nút màu xanh sẽ nổi ở cạnh trái website, khách bấm vào là mở nhóm Telegram đó. Nút không hiện trong trang quản trị này.',
+      h('div', { class: 'adm-form' }, sup),
+      h('div', { class: 'adm-btns' }, h('button', { class: 'btn primary', type: 'button', onclick: saveSup }, 'Lưu'),
+        h('button', { class: 'btn', type: 'button', onclick: () => { sup.value = ''; saveSup(); } }, 'Ẩn nút'))),
     window.XGTele.adminBox(),
     panel('Nút “Vào nhóm Telegram” trên website', 'Điền tối đa 5 link nhóm Telegram. Mỗi lần khách mở “Xem thông tin”, nút “Vào nhóm Telegram” sẽ dẫn tới một trong các nhóm này, chọn ngẫu nhiên, để chia đều khách giữa các nhóm. Để trống ô nào thì bỏ qua ô đó; để trống hết rồi Lưu thì nút bị ẩn.',
       h('div', { class: 'adm-form' }, ...inputs),

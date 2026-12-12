@@ -1299,7 +1299,21 @@ const telegramLinks = () => {
   if (!list.length && getConf('telegram_url')) list = [getConf('telegram_url')]; // the single link saved by the earlier version
   return list.filter(Boolean).slice(0, 5);
 };
-app.get('/api/site-config', (_req, res) => { const t = telegramLinks(); res.set('Cache-Control', 'no-cache').json({ telegrams: t, telegram: t[0] || '', partner: getConf('partner_url'), pageSize: pageSize() }); });
+app.get('/api/site-config', (_req, res) => { const t = telegramLinks(); res.set('Cache-Control', 'no-cache').json({ telegrams: t, telegram: t[0] || '', support: getConf('support_tg'), partner: getConf('partner_url'), pageSize: pageSize() }); });
+const TG_HOST = /^(www\.)?(t\.me|telegram\.me|telegram\.dog)$/;
+// the floating "Chat hỗ trợ" button: one Telegram group (or account) where the admin helps visitors; empty = button hidden
+app.put('/api/admin/support', needAdmin, (req, res) => {
+  let u = clean(req.body.url, 300);
+  if (/^@\w{4,}$/.test(u)) u = 'https://t.me/' + u.slice(1);
+  if (u) {
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    let x = null; try { x = new URL(u); } catch {}
+    if (!x || !TG_HOST.test(x.hostname.toLowerCase()) || x.pathname.length < 2) return fail(res, 400, 'Link Telegram phải có dạng https://t.me/ten_nhom hoặc https://t.me/+...');
+    u = u.replace(/^http:/i, 'https:');
+  }
+  db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run('support_tg', u);
+  res.json({ ok: true, url: u });
+});
 // link to another website shown as "Xem Video Hẹn Hò" in the info sheet
 app.put('/api/admin/partner', needAdmin, (req, res) => {
   let u = clean(req.body.url, 500);
@@ -1312,7 +1326,7 @@ app.put('/api/admin/partner', needAdmin, (req, res) => {
 const tgLimiter = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });
 app.post('/api/tg-click', tgLimiter, (req, res) => {
   const url = String(req.body.url || '');
-  if (!telegramLinks().includes(url)) return res.json({ ok: true });
+  if (!url || (!telegramLinks().includes(url) && url !== getConf('support_tg'))) return res.json({ ok: true });
   const did = String(req.body.did || '').replace(/[^\w-]/g, '').slice(0, 40) || 'anon';
   db.prepare('INSERT INTO tg_clicks (url, did, day, created_at) VALUES (?,?,?,?)').run(url, did, vnDay(), now());
   res.json({ ok: true });
@@ -1321,8 +1335,9 @@ app.get('/api/admin/tg-stats', needAdmin, (_req, res) => {
   const today = vnDay(), week = vnDay(now() - 6 * 86400_000);
   const q = (url, from) => db.prepare('SELECT COUNT(*) AS clicks, COUNT(DISTINCT did) AS people FROM tg_clicks WHERE url = ? AND day >= ?').get(url, from);
   const current = telegramLinks();
-  const older = db.prepare('SELECT DISTINCT url FROM tg_clicks').all().map((r) => r.url).filter((u) => !current.includes(u));
-  res.json({ today, links: [...current.map((u) => ({ url: u, active: true })), ...older.map((u) => ({ url: u, active: false }))].map((l) => ({ ...l, today: q(l.url, today), week: q(l.url, week), total: q(l.url, '0000') })) });
+  const support = getConf('support_tg');
+  const older = db.prepare('SELECT DISTINCT url FROM tg_clicks').all().map((r) => r.url).filter((u) => !current.includes(u) && u !== support);
+  res.json({ today, links: [...current.map((u) => ({ url: u, active: true })), ...(support && !current.includes(support) ? [{ url: support, active: true, support: true }] : []), ...older.map((u) => ({ url: u, active: false }))].map((l) => ({ ...l, today: q(l.url, today), week: q(l.url, week), total: q(l.url, '0000') })) });
 });
 app.put('/api/admin/site-config', needAdmin, (req, res) => {
   const raw = Array.isArray(req.body.telegrams) ? req.body.telegrams : [req.body.telegram];
@@ -1332,7 +1347,7 @@ app.put('/api/admin/site-config', needAdmin, (req, res) => {
     if (!v) continue;
     if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
     let host = ''; try { host = new URL(v).hostname.toLowerCase(); } catch {}
-    if (!/^(www\.)?(t\.me|telegram\.me|telegram\.dog)$/.test(host)) return fail(res, 400, 'Ô số ' + (i + 1) + ': link nhóm Telegram phải có dạng https://t.me/...');
+    if (!TG_HOST.test(host)) return fail(res, 400, 'Ô số ' + (i + 1) + ': link nhóm Telegram phải có dạng https://t.me/...');
     out.push(v.replace(/^http:/i, 'https:'));
   }
   db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run('telegram_urls', JSON.stringify(out));

@@ -2152,6 +2152,22 @@ function pageInstall() {
     h('p', { style: 'margin-top:26px' }, h('a', { href: '#/welcome', class: 'muted' }, 'Xem giới thiệu xgaigu')))), footer());
 }
 
+// ---------- floating "Chat hỗ trợ" button: opens the Telegram group the admin set (admin page → Telegram) ----------
+let supBtn = null;
+function supportFab() {
+  const url = (S.conf && S.conf.support) || '';
+  const [a, b] = (location.hash.slice(1) || '/').split('?')[0].split('/').filter(Boolean);
+  // not on pages that have their own chat box or work tools on that side
+  const off = !url || ['admin', 'messages', 'golive', 'upload'].includes(a) || (['live', 'groups'].includes(a) && b);
+  if (!supBtn) {
+    if (off) return;
+    supBtn = h('a', { class: 'sup-fab', target: '_blank', rel: 'noopener', 'aria-label': 'Chat hỗ trợ', onclick: () => trackTg(S.conf.support), html: '<span class="ic">' + TG_ICON + '</span><span class="t">Chat hỗ trợ</span>' });
+    document.body.append(supBtn);
+  }
+  supBtn.hidden = !!off;
+  if (url) supBtn.href = url;
+}
+
 // ---------- router ----------
 let routeSeq = 0;
 async function route() {
@@ -2159,7 +2175,7 @@ async function route() {
   S.cleanups.forEach((f) => { try { f(); } catch {} }); S.cleanups = [];
   document.querySelectorAll('video').forEach((v) => v.pause());
   main.innerHTML = '<div class="spin"></div>';
-  renderNav();
+  renderNav(); supportFab();
   const [path, query] = (location.hash.slice(1) || (document.querySelector('meta[name="xg-route"]') || {}).content || '/').split('?');
   const seg = path.split('/').filter(Boolean);
   const page = async () => {
@@ -2199,7 +2215,7 @@ async function route() {
   main.focus({ preventScroll: true });
 }
 
-window.XG = { h, toast, icon, api, apiUpload, fmtMB, openBook, openReport, rtcConfig, modal, ask, fail, avatar, esc, fmtCount, timeAgo, fmtDate, needLogin, openAuth, startChat, vbadge, renderPager, areaTile, footer, main, S, onLeave, route, geoPicker, countryName, REGION_NAMES, adminVideoDialog };
+window.XG = { supportFab, h, toast, icon, api, apiUpload, fmtMB, openBook, openReport, rtcConfig, modal, ask, fail, avatar, esc, fmtCount, timeAgo, fmtDate, needLogin, openAuth, startChat, vbadge, renderPager, areaTile, footer, main, S, onLeave, route, geoPicker, countryName, REGION_NAMES, adminVideoDialog };
 
 // ---------- boot ----------
 (async function boot() {
@@ -2212,7 +2228,7 @@ window.XG = { h, toast, icon, api, apiUpload, fmtMB, openBook, openReport, rtcCo
   }
   { const m = location.pathname.match(/^\/v\/(\d+)\/?$/); if (m) history.replaceState(null, '', '/#/feed/' + m[1]); } // opened from a shared link
   try { S.user = (await api('/me')).user; } catch {}
-  api('/site-config').then((c) => { S.conf = c || {}; }).catch(() => { S.conf = {}; });
+  api('/site-config').then((c) => { S.conf = c || {}; supportFab(); }).catch(() => { S.conf = {}; });
   connectEvents();
   window.addEventListener('hashchange', () => { route(); ping(true); });
   route();
