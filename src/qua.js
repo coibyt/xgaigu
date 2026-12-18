@@ -125,14 +125,21 @@ CREATE INDEX IF NOT EXISTS qua_tg_email ON qua_tg (email, created);
   }
   const base = (req) => (process.env.SITE_URL || (req.protocol + '://' + req.get('host'))).replace(/\/$/, '');
 
-  /* ask hocvienquyong.com for one code (shared spec: side-session-notes tao-ma-hocvienquyong-spec.md): { ma, han } or throws */
+  /* ask hocvienquyong.com for one code: { ma, han (ms) } or throws.
+     Sent so that both versions of the endpoint accept it: hocvienquyong commit 370dae6 (header X-Ky, fields t/n/nguon,
+     answer han "dd/mm/yyyy") and the shared spec of side-session-notes tao-ma-hocvienquyong-spec.md (X-Qua-Site/X-Qua-Ky,
+     fields site/giai/ts/nonce, answer ok + han unix). Same key, same signature over the same body. */
   async function makeCode(id, p) {
-    const body = JSON.stringify({ site: 'xgaigu', giai: id, kind: p[2], value: p[2] === 'phan-tram' ? p[3] : 0, khoa: p[4], days: p[5], ts: Math.floor(Date.now() / 1000), nonce: crypto.randomBytes(8).toString('hex') });
+    const ts = Math.floor(Date.now() / 1000), nonce = crypto.randomBytes(8).toString('hex');
+    const body = JSON.stringify({ site: 'xgaigu', nguon: 'xgaigu', giai: id, kind: p[2], value: p[2] === 'phan-tram' ? p[3] : 0, khoa: p[4], days: p[5], ts, t: ts, nonce, n: nonce });
     const sig = crypto.createHmac('sha256', HVQ_KEY).update(body).digest('hex');
-    const r = await fetch(HVQ_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Qua-Site': 'xgaigu', 'X-Qua-Ky': sig }, body, signal: AbortSignal.timeout(8000) });
+    const r = await fetch(HVQ_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Qua-Site': 'xgaigu', 'X-Qua-Ky': sig, 'X-Ky': sig }, body, signal: AbortSignal.timeout(8000) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.ok || !/^QUA[A-Z0-9]{6}$/.test(String(d.ma || ''))) throw new Error('tao-ma ' + r.status + ' ' + String(d.loi || '').slice(0, 120));
-    return { ma: d.ma, han: Number(d.han) > 0 ? Number(d.han) * 1000 : until(p[5]) };
+    if (!r.ok || d.ok === false || !/^QUA[A-Z0-9]{6}$/.test(String(d.ma || ''))) throw new Error('tao-ma ' + r.status + ' ' + String(d.loi || '').slice(0, 120));
+    let han = until(p[5]);
+    if (Number(d.han) > 0) han = Number(d.han) * 1000;
+    else { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(d.han || '')); if (m) han = Date.parse(m[3] + '-' + m[2] + '-' + m[1] + 'T23:59:59Z') - VN; }
+    return { ma: d.ma, han };
   }
 
   app.get('/api/qua', (_req, res) => {
@@ -206,7 +213,7 @@ CREATE INDEX IF NOT EXISTS qua_tg_email ON qua_tg (email, created);
         const k = await makeCode(r.giai, p);
         db.prepare('UPDATE qua_quay SET ma = ?, han = ? WHERE id = ?').run(k.ma, k.han, rowId);
         r.ma = k.ma; r.han = dmy(k.han);
-        r.link = p[4] === 'tron-bo' ? HVQ_SITE + '/mua/?k=tron-bo&ma=' + k.ma : HVQ_SITE + '/?qua=' + k.ma + '#khoa-hoc';
+        r.link = p[4] === 'tron-bo' ? HVQ_SITE + '/mua/?k=tron-bo&ma=' + k.ma : HVQ_SITE + '/?ma=' + k.ma + '#khoa-hoc';
       } catch (e) {
         db.prepare('DELETE FROM qua_quay WHERE id = ?').run(rowId); // the spin is given back
         console.error('qua code:', e.message);
