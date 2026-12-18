@@ -1,0 +1,191 @@
+/* xgaigu: the "Thiệp quà" of hocvienquyong.com (same look). The site variables it needs are set here. */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@500;600&display=swap");
+.qua-btn, .qua-bg { --night: #0a0f1c; --gold-2: #efdcae; --gold-3: #b8914f; --serif: "Noto Serif Display", "Noto Serif", Georgia, serif; --sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* "Thiệp quà Quý Ông": helm wheel, cards or safe, five colour looks, music (assets/root/qua). */
+.qua-btn { position: fixed; z-index: 29; left: max(14px, env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 9px; height: 50px; padding: 0 18px 0 12px; border: 1px solid var(--gold-3); border-radius: 14px; background: linear-gradient(160deg, #1b2541, var(--night)); color: var(--gold-2); font: 600 .95rem var(--sans); box-shadow: 0 16px 40px -14px rgba(0, 0, 0, .9), 0 0 0 0 rgba(214, 185, 127, .5); cursor: pointer; animation: qua-call 2.6s 2s infinite; }
+.qua-btn svg { width: 26px; height: 26px; }
+.qua-btn i { position: absolute; inset: 3px; border: 1px solid rgba(214, 185, 127, .22); border-radius: 11px; pointer-events: none; }
+
+/* the five looks */
+.qua-bg { --b1: #070b15; --b2: #17213b; --p: #121a2c; --a: #d6b97f; --a2: #efdcae; --a3: #b8914f; --s1: #1f2c4d; --s2: #0e1628; --x: #c46a76; }
+.qua-bg[data-t="vang"] { --b1: #12060a; --b2: #45122a; --p: #2a0b14; --a: #e3b46f; --a2: #f8ddb2; --a3: #a8743a; --s1: #6a1a2e; --s2: #3a0d18; --x: #f0c75e; }
+.qua-bg[data-t="ngoc"] { --b1: #03100b; --b2: #0f4a36; --p: #0a2a1f; --a: #dcc57d; --a2: #f3e6b6; --a3: #a88d45; --s1: #16664b; --s2: #0a3a2b; --x: #e98a6a; }
+.qua-bg[data-t="bac"] { --b1: #0a0b0d; --b2: #303540; --p: #1b1e23; --a: #cdd5df; --a2: #f4f7fa; --a3: #8b95a3; --s1: #424955; --s2: #22262d; --x: #6fb3e0; }
+.qua-bg[data-t="dong"] { --b1: #140904; --b2: #5a2814; --p: #2b140b; --a: #f2a96a; --a2: #ffdcb4; --a3: #b8693a; --s1: #7a3519; --s2: #42200f; --x: #7fd1c2; }
+
+/* holiday looks (qua.js LE; chosen in /quan-ly/ or by the calendar) */
+.qua-bg[data-t="tet"] { --b1: #2a0204; --b2: #9b1016; --a: #f4c542; --a2: #ffe8a3; --a3: #c8962a; --s1: #b3151c; --s2: #6e0a0e; --x: #ff9f1c; --fx: #ffd23f; }
+.qua-bg[data-t="valentine"] { --b1: #1f0510; --b2: #6b0f2f; --a: #ff9eb5; --a2: #ffd6e0; --a3: #d9577a; --s1: #8c1840; --s2: #4a0a20; --x: #ff4d6d; --fx: #ff6b8b; }
+.qua-bg[data-t="hoa"] { --b1: #1c0a1e; --b2: #5b2160; --a: #f7b2c8; --a2: #fde1ec; --a3: #c9729a; --s1: #7a2f7f; --s2: #3e1442; --x: #e5487a; --fx: #f7a8c4; }
+.qua-bg[data-t="co"] { --b1: #2b0303; --b2: #a5121a; --a: #ffd400; --a2: #fff1a6; --a3: #d9a800; --s1: #c41a22; --s2: #7a0b10; --x: #ff7a00; --fx: #ffd400; }
+.qua-bg[data-t="trungthu"] { --b1: #050b1f; --b2: #1a2c5e; --a: #ffb347; --a2: #ffe2b0; --a3: #d9822b; --s1: #22407a; --s2: #0f1d40; --x: #ff7b39; --fx: #ffc46b; }
+.qua-bg[data-t="thay"] { --b1: #04140f; --b2: #1d4a3c; --a: #e9d8a6; --a2: #fff6da; --a3: #b59d5f; --s1: #2a5f4e; --s2: #11302a; --x: #3aa18a; --fx: #e9d8a6; }
+.qua-bg[data-t="noel"] { --b1: #04140c; --b2: #0f4a2c; --a: #e8c36a; --a2: #fff1c9; --a3: #b89035; --s1: #a3161f; --s2: #0c3220; --x: #e23a43; --fx: #ffffff; }
+.qua-bg[data-t="namoi"] { --b1: #07040f; --b2: #2b1650; --a: #e9c46a; --a2: #fff0bf; --a3: #b8903a; --s1: #3a2370; --s2: #160b30; --x: #c77dff; --fx: #e9c46a; }
+.qua-glow.fx i { width: auto; height: auto; background: none; box-shadow: none; color: var(--fx, var(--a2)); text-shadow: 0 0 8px var(--fx, var(--a)); line-height: 1; }
+.qua-glow.fall i { bottom: auto; top: -24px; animation-name: qua-drop; }
+@keyframes qua-drop { 0% { opacity: 0; transform: translateY(0) rotate(0); } 10% { opacity: .9; } 50% { transform: translateY(55vh) translateX(18px) rotate(180deg); } 100% { opacity: 0; transform: translateY(110vh) translateX(-10px) rotate(360deg); } }
+.qua-bg { position: fixed; inset: 0; z-index: 70; overflow: auto; background: radial-gradient(90% 55% at 50% 0%, var(--b2), var(--b1) 72%); animation: qua-fade .3s; transition: background .4s; }
+.qua-bg::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .5; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--a) 6%, transparent) 0 1px, transparent 1px 22px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--a) 6%, transparent) 0 1px, transparent 1px 22px); }
+.qua-glow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.qua-glow i { position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: var(--a2); box-shadow: 0 0 8px var(--a); opacity: 0; animation: qua-rise linear infinite; }
+.qua { position: relative; max-width: 460px; min-height: 100%; margin: 0 auto; padding: calc(66px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); color: #f4eee2; }
+.qua-top { position: absolute; left: 14px; right: 14px; top: calc(12px + env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.qua-top > button { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--a) 35%, transparent); border-radius: 12px; background: rgba(255, 255, 255, .04); color: var(--a2); cursor: pointer; }
+.qua-top svg { width: 18px; height: 18px; }
+.qua-dots { display: flex; gap: 7px; padding: 6px 9px; border: 1px solid color-mix(in srgb, var(--a) 30%, transparent); border-radius: 999px; background: rgba(0, 0, 0, .25); }
+.qua-dots button { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.qua-dots button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, .4); }
+
+.qua-frame { position: relative; padding: 24px 18px 22px; border: 1px solid color-mix(in srgb, var(--a) 50%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--s1) 70%, transparent), color-mix(in srgb, var(--b1) 92%, transparent)); box-shadow: inset 0 0 0 5px var(--b1), inset 0 0 0 6px color-mix(in srgb, var(--a) 28%, transparent), 0 30px 80px -30px #000; animation: qua-in .45s cubic-bezier(.2, .8, .3, 1); }
+.qua-frame::before, .qua-frame::after { content: "◆"; position: absolute; left: 50%; transform: translateX(-50%); color: var(--a); font-size: .7rem; background: var(--b1); padding: 0 8px; }
+.qua-frame::before { top: -9px; } .qua-frame::after { bottom: -9px; }
+.qua h2 { margin: 0 0 6px; text-align: center; font: italic 300 2rem/1.1 var(--serif); color: var(--a2); }
+.qua-sub { margin: 0 auto 16px; max-width: 32ch; text-align: center; font-size: .92rem; color: #c3c9d6; }
+.qua-rule { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--a); font-size: .7rem; letter-spacing: .25em; text-transform: uppercase; }
+.qua-rule::before, .qua-rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--a) 55%, transparent), transparent); }
+
+/* step 1: the invitation, with the gift and the prizes passing by */
+.qua-hero { position: relative; width: 150px; height: 140px; margin: -4px auto 4px; }
+.qua-hero svg { width: 100%; height: 100%; overflow: visible; animation: qua-bob 3s ease-in-out infinite; }
+.qua-hero .lid { transform-origin: 75px 62px; animation: qua-lid 3s ease-in-out infinite; }
+.qua-hero .spark { animation: qua-twinkle 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.qua-hero .spark:nth-of-type(2) { animation-delay: .5s; } .qua-hero .spark:nth-of-type(3) { animation-delay: 1s; } .qua-hero .spark:nth-of-type(4) { animation-delay: .25s; }
+.qua-strip { overflow: hidden; margin: 0 -18px 16px; padding: 8px 0; border-block: 1px solid color-mix(in srgb, var(--a) 25%, transparent); background: rgba(0, 0, 0, .2); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.qua-strip div { display: flex; gap: 8px; width: max-content; animation: qua-marquee 22s linear infinite; }
+.qua-strip span { flex: none; padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; color: var(--b1); background: linear-gradient(135deg, var(--a2), var(--a)); }
+.qua-strip span:nth-child(3n+2) { background: var(--s1); color: var(--a2); border: 1px solid var(--a3); }
+.qua-strip span:nth-child(3n) { background: var(--x); color: #fff; }
+.qua-form { display: grid; gap: 12px; }
+.qua-in { height: 52px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--a3); border-radius: 0; background: transparent; color: #fff; font: 400 1.05rem var(--sans); }
+.qua-in::placeholder { color: #8d95a8; }
+.qua-in:focus { outline: none; border-bottom-color: var(--a2); box-shadow: 0 1px 0 var(--a2); }
+.qua-chk { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: .86rem; line-height: 1.45; color: #c3c9d6; cursor: pointer; }
+.qua-chk input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--a); }
+.qua-chk a { color: var(--a2); }
+.qua-go { position: relative; overflow: hidden; display: grid; place-items: center; width: 100%; min-height: 56px; border: 0; border-radius: 6px; background: linear-gradient(135deg, var(--a2), var(--a) 45%, var(--a3)); color: #1a1408; font: 800 .95rem var(--sans); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; cursor: pointer; box-shadow: 0 12px 30px -12px var(--a); }
+.qua-go::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); transform: translateX(-100%); animation: qua-shine 3s 1s infinite; }
+.qua-go:disabled { opacity: .55; cursor: default; }
+.qua-err { margin: 0; min-height: 1.2em; text-align: center; color: #ffb3bd; font-size: .88rem; }
+.qua-small { margin: 14px 0 0; text-align: center; font-size: .78rem; color: #8d95a8; }
+
+/* step 2: choose the game */
+.qua-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qua-pick button { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 8px 14px; border: 1px solid color-mix(in srgb, var(--a) 30%, transparent); border-radius: 10px; background: linear-gradient(160deg, color-mix(in srgb, var(--s1) 80%, transparent), color-mix(in srgb, var(--s2) 80%, transparent)); color: #fff; cursor: pointer; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.qua-pick .qua-big { grid-column: 1 / -1; gap: 4px; padding: 18px 12px 16px; border-color: var(--a); background: radial-gradient(80% 70% at 50% 35%, color-mix(in srgb, var(--a) 22%, transparent), transparent 70%), linear-gradient(160deg, var(--s1), var(--s2)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--a) 40%, transparent), 0 18px 40px -18px var(--a); }
+.qua-pick .qua-big svg { width: min(190px, 52vw); height: auto; aspect-ratio: 1; margin-bottom: 4px; animation: qua-roll 14s linear infinite; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .55)); }
+.qua-pick .qua-big b { font-size: 1.45rem; }
+.qua-pick .qua-big span { font-size: .88rem; }
+.qua-pick .qua-big i { margin-top: 8px; padding: 10px 26px; border-radius: 999px; font: 800 .85rem var(--sans); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: #1a1408; background: linear-gradient(135deg, var(--a2), var(--a) 50%, var(--a3)); box-shadow: 0 8px 22px -8px var(--a); animation: qua-pulse 1.8s ease-in-out infinite; }
+@keyframes qua-roll { to { transform: rotate(360deg); } }
+@keyframes qua-pulse { 50% { transform: scale(1.06); } }
+.qua-form .qua-pick { margin: 2px 0 6px; }
+.qua-form .qua-err { min-height: 0; }
+.qua-pick button:hover { border-color: var(--a); transform: translateY(-2px); box-shadow: 0 10px 30px -12px var(--a); }
+.qua-pick svg { width: 84px; height: 84px; }
+.qua-pick b { font: 500 1.1rem var(--serif); color: var(--a2); }
+.qua-pick span { font-size: .8rem; color: #c3c9d6; line-height: 1.35; }
+.qua-pick em { position: absolute; top: -9px; right: 12px; padding: 3px 9px; border-radius: 999px; background: var(--x); color: #fff; font: 700 .66rem var(--sans); letter-spacing: .1em; font-style: normal; text-transform: uppercase; }
+.qua-who { text-align: center; font-size: .84rem; color: #c3c9d6; margin: 14px 0 0; }
+.qua-who button { border: 0; background: none; color: var(--a2); text-decoration: underline; cursor: pointer; font: inherit; }
+.qua-hint { text-align: center; font-size: .9rem; color: var(--a2); margin: 0 0 4px; min-height: 1.4em; }
+
+/* game: the helm wheel */
+.qua-helm { position: relative; width: min(320px, 84vw); aspect-ratio: 1; margin: 26px auto 14px; }
+.qua-helm > svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .6)); }
+.qua-helm > .qua-flag { position: absolute; left: 50%; top: -14px; width: 36px; height: 48px; transform: translateX(-50%); transform-origin: 50% 10px; z-index: 2; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+.qua-flag.tick { animation: qua-tick .12s; }
+.qua-helm .bulb { fill: var(--a2); }
+.qua-helm .bulb.on { animation: qua-blink .9s infinite alternate; }
+
+/* game: cards */
+.qua-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 14px; perspective: 900px; }
+.qua-card { position: relative; aspect-ratio: 5 / 7; border: 0; padding: 0; background: none; cursor: pointer; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, .7, .2, 1), opacity .4s, filter .4s; animation: qua-deal .5s backwards; }
+.qua-card:nth-child(2) { animation-delay: .06s; } .qua-card:nth-child(3) { animation-delay: .12s; } .qua-card:nth-child(4) { animation-delay: .18s; } .qua-card:nth-child(5) { animation-delay: .24s; } .qua-card:nth-child(6) { animation-delay: .3s; }
+.qua-card:hover { transform: translateY(-4px); }
+.qua-card > span { position: absolute; inset: 0; border-radius: 8px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
+.qua-back { background: radial-gradient(circle at 50% 50%, var(--s1), var(--s2)); border: 1px solid var(--a3); box-shadow: inset 0 0 0 4px var(--s2), inset 0 0 0 5px color-mix(in srgb, var(--a) 55%, transparent), 0 10px 18px -8px rgba(0, 0, 0, .8); }
+.qua-back::before { content: ""; position: absolute; inset: 9px; border-radius: 4px; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--a) 22%, transparent) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--a) 22%, transparent) 0 1px, transparent 1px 9px); }
+.qua-back b { position: relative; width: 38%; aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--a); transform: rotate(45deg); background: var(--s2); }
+.qua-back b i { transform: rotate(-45deg); font: 400 1.2rem var(--serif); font-style: normal; color: var(--a2); }
+.qua-face { transform: rotateY(180deg); background: linear-gradient(160deg, #fbf8f2, #efe6d3); border: 1px solid var(--a3); color: #141b2b; padding: 8px; text-align: center; }
+.qua-face em { position: absolute; font: normal 600 .8rem/1 var(--serif); color: var(--a3); }
+.qua-face em:first-child { left: 7px; top: 7px; } .qua-face em:last-of-type { right: 7px; bottom: 7px; transform: rotate(180deg); }
+.qua-face strong { display: block; font: 500 1.35rem/1.05 var(--serif); color: #1a2440; }
+.qua-face small { display: block; margin-top: 4px; font-size: .66rem; line-height: 1.25; color: #6b6150; }
+.qua-cards.done .qua-card { cursor: default; }
+.qua-cards.done .qua-card:not(.me) { opacity: .25; filter: grayscale(1); transform: scale(.94); }
+.qua-card.me { transform: translateY(-8px) rotateY(180deg) scale(1.06); z-index: 2; }
+.qua-card.me .qua-face { box-shadow: 0 0 0 2px var(--a), 0 0 30px var(--a); }
+
+/* game: the safe */
+.qua-safe { position: relative; width: min(290px, 76vw); aspect-ratio: 1; margin: 4px auto 12px; perspective: 1000px; }
+.qua-vault { position: absolute; inset: 0; border-radius: 14px; background: radial-gradient(circle, #fff6dc 0%, var(--a) 32%, #241806 78%); box-shadow: inset 0 0 40px rgba(0, 0, 0, .9); display: grid; place-items: center; text-align: center; }
+.qua-vault div { opacity: 0; transform: scale(.6); transition: opacity .5s .35s, transform .6s .35s; font: 500 1.5rem/1.1 var(--serif); color: #1a1408; padding: 20px; }
+.qua-safe.open .qua-vault div { opacity: 1; transform: scale(1); }
+.qua-door { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform 1.1s cubic-bezier(.5, 0, .2, 1); cursor: pointer; border: 0; padding: 0; background: none; }
+.qua-door svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .6)); }
+.qua-safe.open .qua-door { transform: rotateY(-105deg); cursor: default; }
+.qua-dial { transform-origin: 150px 150px; transition: transform .9s cubic-bezier(.3, .8, .3, 1); }
+.qua-lamp { fill: var(--s2); transition: fill .3s; }
+.qua-lamp.on { fill: var(--a2); filter: drop-shadow(0 0 4px var(--a2)); }
+.qua-door.nudge svg { animation: qua-nudge .25s; }
+
+/* the ticket */
+.qua-ticket { position: relative; margin: 4px 0 16px; background: linear-gradient(160deg, #fbf8f2, #efe6d3); color: #141b2b; border-radius: 6px; overflow: hidden; animation: qua-in .5s cubic-bezier(.2, .9, .3, 1.2); }
+.qua-ticket::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .7) 45%, transparent 60%); transform: translateX(-100%); animation: qua-shine 1.6s .4s; pointer-events: none; }
+.qua-t1 { padding: 16px 18px 14px; text-align: center; border-bottom: 2px dashed var(--a3); position: relative; background: linear-gradient(135deg, color-mix(in srgb, var(--a) 22%, transparent), transparent); }
+.qua-t1::before, .qua-t1::after { content: ""; position: absolute; bottom: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--b1); }
+.qua-t1::before { left: -10px; } .qua-t1::after { right: -10px; }
+.qua-t1 p { margin: 0; font: 600 .66rem var(--sans); letter-spacing: .3em; text-transform: uppercase; color: #6b5020; }
+.qua-t1 h3 { margin: 6px 0 0; font: 500 1.45rem/1.2 var(--serif); color: #1a2440; }
+.qua-t2 { padding: 16px 18px 18px; text-align: center; }
+.qua-code { font: 700 1.55rem/1 ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: .16em; color: #141b2b; }
+.qua-t2 small { display: block; margin-top: 8px; font-size: .8rem; color: #6b6150; }
+.qua-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; margin-bottom: 10px; }
+.qua-ghost { min-height: 50px; border: 1px solid var(--a3); border-radius: 6px; background: transparent; color: var(--a2); font-weight: 600; cursor: pointer; }
+.qua-note { margin: 0 0 16px; text-align: center; font-size: .85rem; color: #c3c9d6; }
+.qua-note b { color: #fff; font-weight: 600; }
+.qua-invite { padding: 14px; border: 1px solid color-mix(in srgb, var(--a) 30%, transparent); border-radius: 8px; background: rgba(255, 255, 255, .04); }
+.qua-invite b { display: block; font: italic 400 1.1rem var(--serif); color: var(--a2); margin-bottom: 4px; }
+.qua-invite p { margin: 0 0 10px; font-size: .86rem; color: #c3c9d6; }
+.qua-link { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.qua-link input { min-width: 0; height: 44px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--a) 30%, transparent); border-radius: 6px; background: rgba(0, 0, 0, .25); color: #fff; font-size: .85rem; }
+.qua-link button { height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--a); color: #1a1408; font-weight: 700; cursor: pointer; }
+.qua-out { display: grid; justify-items: center; gap: 8px; margin: 6px 0 16px; text-align: center; }
+.qua-out svg { width: 64px; height: 64px; }
+.qua-out p { margin: 0; color: #e6e9f0; font-size: .95rem; line-height: 1.5; }
+.qua-tg { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: linear-gradient(135deg, #2aabee, #1e88d1); color: #fff; text-decoration: none; box-shadow: 0 10px 26px -12px #2aabee; }
+.qua-tg svg { width: 36px; height: 36px; }
+.qua-tg b { display: block; font-size: 1rem; }
+.qua-tg small { font-size: .85rem; opacity: .95; }
+.qua-tg-ok { margin: 0 0 12px; padding: 12px; border-radius: 10px; background: rgba(42, 171, 238, .15); text-align: center; color: #fff; }
+.qua-tg-ok button { margin-left: 6px; border: 0; border-radius: 999px; padding: 6px 14px; background: var(--a); color: #1a1408; font-weight: 700; cursor: pointer; }
+.qua-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+.qua-confetti i { position: absolute; top: -14px; width: 8px; height: 13px; border-radius: 2px; animation: qua-fall linear forwards; }
+
+@keyframes qua-fade { from { opacity: 0; } }
+@keyframes qua-in { from { transform: translateY(16px); opacity: 0; } }
+@keyframes qua-deal { from { transform: translateY(-60px) rotate(-8deg); opacity: 0; } }
+@keyframes qua-shine { to { transform: translateX(100%); } }
+@keyframes qua-nudge { 30% { transform: rotate(-4deg); } 60% { transform: rotate(3deg); } }
+@keyframes qua-tick { 50% { transform: translateX(-50%) rotate(-16deg); } }
+@keyframes qua-blink { to { opacity: .25; } }
+@keyframes qua-bob { 50% { transform: translateY(-6px); } }
+@keyframes qua-lid { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: translateY(-6px) rotate(-6deg); } 80% { transform: translateY(-3px) rotate(4deg); } }
+@keyframes qua-twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes qua-marquee { to { transform: translateX(-50%); } }
+@keyframes qua-rise { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .9; } 100% { opacity: 0; transform: translateY(-105vh); } }
+@keyframes qua-fall { to { transform: translateY(110vh) rotate(720deg); } }
+@keyframes qua-call { 0%, 70%, 100% { box-shadow: 0 16px 40px -14px rgba(0, 0, 0, .9), 0 0 0 0 rgba(214, 185, 127, .5); } 85% { box-shadow: 0 16px 40px -14px rgba(0, 0, 0, .9), 0 0 0 10px rgba(214, 185, 127, 0); } }
+.qua-btn[hidden] { display: none !important; }
+.qua-btn { bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 45; }   /* above the "Chat hỗ trợ" button */
+@media (max-width: 760px) { .qua-btn { bottom: calc(var(--tab-h, 64px) + 14px + env(safe-area-inset-bottom)); } }   /* above the tab bar */
+@media (max-width: 359px) { .qua-btn span { display: none; } .qua-btn { padding: 0 12px; } .qua-dots button { width: 18px; height: 18px; } }
+@media print { .qua-btn { display: none; } }
+.qua-hero.sm { width: 100px; height: 92px; margin: -10px auto 2px; }
+@media (prefers-reduced-motion: reduce) { .qua-pick .qua-big svg, .qua-pick .qua-big i, .qua-bg, .qua-frame, .qua-ticket, .qua-card, .qua-btn, .qua-hero svg, .qua-hero .lid, .qua-strip div, .qua-glow i { animation: none; } .qua-ticket::after, .qua-go::after { display: none; } }
+/* xgaigu: the rules inside the box */
+.qua-rules { text-align: left; font: .9rem/1.55 var(--sans); color: #d9dde6; max-height: 52vh; overflow: auto; padding: 4px 2px; }
+.qua-rules ul { margin: 10px 0 0; padding-left: 18px; }
+.qua-rules li { margin-bottom: 6px; }

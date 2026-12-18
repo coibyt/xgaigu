@@ -84,3 +84,10 @@ Nút "Cài đặt ứng dụng" (thanh trên, trang chủ, chân trang) cài xga
 
 ## SEO khu vực
 Mỗi miền / tỉnh / quận có trang riêng: `/khu-vuc/mien-nam/ho-chi-minh/quan-1` (tiêu đề, mô tả, từ khóa, giới thiệu, dữ liệu có cấu trúc). Admin sửa nội dung ở trang quản trị → **SEO khu vực**. Có `/sitemap.xml` và `/robots.txt`; hãy gửi sitemap trong Google Search Console.
+
+## Thiệp quà (vòng quay khóa học Học viện Quý Ông)
+- Nút "Rút quà" (góc trái dưới) mở thiệp giống hocvienquyong.com: bánh lái may mắn, lật lá bài, mở két sắt, 5 màu, nhạc, giao diện ngày lễ, tự mở sau N giây hoặc khi khách sắp rời trang (không che cổng 18+, không hiện ở trang quản trị).
+- Giải: giảm 10/20%, Trọn bộ −30%, −80%, −90%, miễn phí 1 khóa, +1 lượt, chúc may mắn, tặng khóa, tiền mặt 500k/1 triệu/5 triệu (rất hiếm). Rút giải trên máy chủ (`src/qua.js`).
+- Mã giảm giá do **hocvienquyong.com** tạo (máy chủ gọi máy chủ, có chữ ký HMAC bằng `HVQ_KEY`), nên dùng được ngay ở trang mua của Học viện. Mã tiền mặt (TM…) chỉ lưu ở đây; khách nhắn admin Telegram để nhận.
+- Quản trị: `#/admin/qua` (bật/tắt, số giây, lượt mỗi máy mỗi ngày, mời bạn, 5 nhóm Telegram, giao diện lễ, sửa giải và tỷ lệ tới 0,0000001%, người trúng tiền mặt, tải email đồng ý nhận thư, bắt đầu đợt mới).
+- Lịch Tết và Trung thu âm lịch ghi sẵn tới 2032 (`LE` trong `src/qua.js` và `public/qua/qua.js`).

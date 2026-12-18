@@ -31,6 +31,7 @@ const P = {
   globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',
   home: 'M3 10.5 12 3l9 7.5V21H3zM9 21v-6h6v6',
   refresh: 'M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15',
+  gift: 'M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7',
 };
 const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
@@ -42,7 +43,7 @@ const NAV = [
   ['Tổng quan', [['overview', 'Tổng quan', 'grid', 'Số liệu chính của website'], ['traffic', 'Lượt truy cập', 'chart', 'Khách đang xem, theo ngày']]],
   ['Kiểm duyệt', [['reports', 'Báo cáo', 'flag', 'Nội dung bị khách báo cáo'], ['videos', 'Video', 'film', 'Ẩn, cấm, sửa, xác minh video'], ['live', 'Livestream', 'radio', 'Buổi live đang phát, khoá live'], ['shop', 'Gian hàng', 'bag', 'Sản phẩm và đơn hàng']]],
   ['Thành viên', [['members', 'Thành viên', 'users', 'Tài khoản, xác minh, khoá, mật khẩu'], ['mail', 'Email', 'mail', 'Xác nhận email, gửi thư quảng bá']]],
-  ['Tăng trưởng', [['seo', 'SEO khu vực', 'search', 'Nội dung Google cho trang khu vực'], ['telegram', 'Telegram', 'send', 'Nhóm, bot, tự đăng, tự trả lời'], ['app', 'Ứng dụng & QR', 'phone', 'Link tải app, mã QR, lượt cài']]],
+  ['Tăng trưởng', [['seo', 'SEO khu vực', 'search', 'Nội dung Google cho trang khu vực'], ['telegram', 'Telegram', 'send', 'Nhóm, bot, tự đăng, tự trả lời'], ['qua', 'Thiệp quà', 'gift', 'Vòng quay quà khóa học Học viện Quý Ông'], ['app', 'Ứng dụng & QR', 'phone', 'Link tải app, mã QR, lượt cài']]],
   ['Cài đặt', [['display', 'Hiển thị & đề xuất', 'sliders', 'Tỉ lệ đề xuất, số video mỗi trang'], ['compress', 'Nén video', 'zip', 'Giúp video tải nhanh hơn'], ['music', 'Thư viện nhạc', 'music', 'Nhạc cho trình chỉnh sửa video']]],
 ];
 const ITEMS = Object.fromEntries(NAV.flatMap(([g, list]) => list.map(([k, label, icon, desc]) => [k, { k, label, icon, desc, group: g }])));
@@ -520,6 +521,78 @@ SECTIONS.telegram = async () => {
       h('div', { class: 'adm-btns', style: 'justify-content:flex-end;margin-top:-6px' }, h('button', { class: 'btn sm ghost', type: 'button', onclick: loadTgStats, html: ic('refresh') + 'Làm mới' })),
       table(['Link nhóm', 'Hôm nay', '7 ngày', 'Tổng'], statsBody, 'stack'), statsNote),
   ];
+};
+
+// Thiệp quà (owner, 2026-12-18): the helm wheel / cards / safe with the prizes of Học viện Quý Ông (src/qua.js)
+SECTIONS.qua = async () => {
+  const d = await api('/admin/qua'), c = d.conf;
+  const numIn = (v, min, max, step) => h('input', { type: 'number', min, max, step: step || 1, value: v, inputmode: 'decimal', style: 'max-width:130px' });
+  const row = (label, el, hint) => h('label', { class: 'adm-field', style: 'display:grid;gap:4px;margin-bottom:12px' }, h('b', { style: 'font-size:14px' }, label), el, hint && h('small', { class: 'muted' }, hint));
+  const save = async (body, msg) => { try { await api('/admin/qua', { method: 'PUT', body }); toast(msg || 'Đã lưu'); window.XG.route(); } catch (e) { fail(e); } };
+
+  // 1. on / off, numbers
+  const on = sw(c.on, c.on ? 'Đang bật: nút "Rút quà" hiện trên website' : 'Đang tắt', (v) => save({ on: v }, v ? 'Đã bật thiệp quà' : 'Đã tắt thiệp quà'));
+  const warn = !d.key && h('div', { class: 'notice', style: 'margin-bottom:12px' }, 'Chưa có khóa nối với hocvienquyong.com (biến môi trường HVQ_KEY trên Hostinger), nên thiệp quà chưa hiện cho khách dù đang bật.');
+  const st = d.stats;
+  const top = panel('🎁 Thiệp quà', 'Khách nhập email rồi quay bánh lái, lật bài hoặc mở két để nhận mã giảm giá khóa học của Học viện Quý Ông. Mã do hocvienquyong.com tạo và dùng ở trang mua của Học viện.',
+    warn, on,
+    h('div', { class: 'adm-stats', style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px' },
+      stat('Lượt quay đợt này', fmt(st.total)), stat('Hôm nay', fmt(st.today)), stat('Email đợt này', fmt(st.emails)), stat('Bấm nhóm Telegram', fmt(st.tg)), stat('Email đồng ý nhận thư', fmt(st.thu))),
+    h('div', { class: 'adm-btns', style: 'margin-top:12px' },
+      h('button', { class: 'btn', type: 'button', onclick: async () => { if (!(await ask('Bắt đầu đợt quà mới?', 'Mọi email được quay lại từ đầu, số giải tối đa mỗi đợt cũng tính lại từ 0.', { ok: 'Bắt đầu đợt mới' }))) return; try { await api('/admin/qua/dot', { method: 'POST' }); toast('Đã bắt đầu đợt mới'); window.XG.route(); } catch (e) { fail(e); } } }, 'Bắt đầu đợt mới'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
+        try { const r = await api('/admin/qua/emails'); const csv = 'email,ngay\n' + r.list.map((x) => x.email + ',' + new Date(x.first).toLocaleDateString('vi-VN')).join('\n');
+          const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })), download: 'email-nhan-thu.csv' }); document.body.append(a); a.click(); a.remove(); } catch (e) { fail(e); } } }, 'Tải email đồng ý nhận thư'),
+      h('a', { class: 'btn ghost', href: '/?qua=1', target: '_blank', rel: 'noopener' }, 'Xem thử')));
+
+  const giay = numIn(c.giay, 0, 600), ngay = numIn(c.ngay, 1, 100), moiL = numIn(c.moi_luot, 1, 10), moiT = numIn(c.moi_toida, 1, 100);
+  const roi = h('input', { type: 'checkbox', class: 'adm-sw', checked: c.roi });
+  const le = h('select', {}, h('option', { value: 'auto' }, 'Tự động đổi theo ngày lễ'), h('option', { value: 'thuong' }, 'Thường ngày (không theo lễ)'), d.le.map((l) => h('option', { value: l.id }, 'Luôn dùng: ' + l.name)));
+  le.value = c.le;
+  const lien = h('input', { type: 'url', value: c.lien_he, placeholder: 'https://t.me/ten_admin' });
+  const set = panel('Cài đặt', null,
+    row('Tự mở thiệp sau (giây)', giay, '0 = không tự mở. Mỗi máy tối đa 1 lần/ngày, không mở với khách đã rút quà, không che cổng 18+.'),
+    h('label', { class: 'adm-swl', style: 'margin-bottom:12px' }, roi, h('span', {}, 'Mở thiệp khi khách sắp rời trang')),
+    row('Lượt tối đa mỗi máy mỗi ngày', ngay, 'Chỉ tính lượt thường; lượt thưởng (Telegram, mời bạn, +1 lượt) không bị chặn.'),
+    row('Mỗi bạn mới được mời: thêm mấy lượt', moiL), row('Lượt mời bạn tối đa mỗi đợt', moiT),
+    row('Giao diện lễ', le, 'Lịch: ' + d.le.map((l) => l.name + ' (' + l.when + ')').join('; ') + '.'),
+    row('Link nhắn admin khi trúng tiền mặt', lien, 'Để trống thì dùng link "Chat hỗ trợ" ở mục Telegram.'),
+    h('div', { class: 'adm-btns' }, h('button', { class: 'btn primary', type: 'button', onclick: () => save({ giay: giay.value, roi: roi.checked, ngay: ngay.value, moi_luot: moiL.value, moi_toida: moiT.value, le: le.value, lien_he: lien.value.trim() }) }, 'Lưu cài đặt')));
+
+  // 2. Telegram groups
+  const tgs = [0, 1, 2, 3, 4].map((i) => h('input', { type: 'url', value: c.tgs[i] || '', placeholder: 'Nhóm ' + (i + 1) + ': https://t.me/ten_nhom' }));
+  const tgL = numIn(c.tg_luot, 1, 10);
+  const tg = panel('Nhóm Telegram nhận thêm lượt', 'Khách hết lượt sẽ thấy nút nhóm kế tiếp (theo thứ tự 1 → 5). Mỗi nhóm cộng lượt 1 lần cho mỗi email mỗi đợt. Chỉ biết khách đã bấm link, không biết đã vào nhóm.',
+    h('div', { class: 'adm-form' }, ...tgs), row('Mỗi nhóm cộng mấy lượt', tgL),
+    h('div', { class: 'adm-btns' }, h('button', { class: 'btn primary', type: 'button', onclick: () => save({ tgs: tgs.map((x) => x.value.trim()), tg_luot: tgL.value }) }, 'Lưu nhóm Telegram')));
+
+  // 3. prizes
+  const sumEl = h('b');
+  const rows = d.prizes.map((p) => {
+    const f = { o: numIn(p.o, 0, 100, 'any'), n: h('input', { value: p.n, maxlength: 12, style: 'max-width:90px' }), s: h('input', { value: p.s, maxlength: 24, style: 'max-width:130px' }), t: h('input', { value: p.t, maxlength: 160 }) };
+    if (p.kind === 'phan-tram') f.v = numIn(p.v, 1, 100);
+    if (p.kind) f.d = numIn(p.d, 1, 30);
+    if (p.c || ['tb30', 'g80', 'g90', 'mp', 'c500', 'c1m', 'c5m', 'tang'].includes(p.id)) f.c = numIn(p.c, 0, 100000);
+    f.o.addEventListener('input', paintSum);
+    return { p, f, tr: h('tr', {}, td('Giải', h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, f.n, f.s), f.t), td('Tỷ lệ %', f.o),
+      td('Giảm %', f.v || h('span', { class: 'muted' }, p.kind === 'tienmat' ? fmt(p.v) + 'đ' : '–')), td('Hạn (ngày)', f.d || h('span', { class: 'muted' }, '–')),
+      td('Tối đa/đợt', f.c || h('span', { class: 'muted' }, 'không giới hạn')), td('Đã ra đợt này', fmt(p.won))) };
+  });
+  function paintSum() { const t = rows.reduce((a, r) => a + Math.round(Number(r.f.o.value || 0) * 1e7), 0) / 1e7; sumEl.textContent = String(Number(t.toFixed(7))).replace('.', ',') + '%'; sumEl.style.color = Math.abs(t - 100) < 1e-9 ? '' : '#ff6b6b'; }
+  paintSum();
+  const giai = panel('Sửa giải thưởng', 'Tỷ lệ lẻ tới 7 chữ số (0,0000001%). Tổng phải đúng 100%. Giải hết số lượng tối đa thì tự đổi thành "−20%". Giải lớn trên 50% và giải tiền mặt: chủ trang tự lo phần luật khuyến mại (Nghị định 81/2018, mức giảm tối đa 50%).',
+    table(['Giải (chữ trên bánh lái · mô tả)', 'Tỷ lệ %', 'Giảm %', 'Hạn', 'Tối đa/đợt', 'Đã ra'], h('tbody', {}, rows.map((r) => r.tr)), 'stack'),
+    h('p', {}, 'Tổng tỷ lệ: ', sumEl),
+    h('div', { class: 'adm-btns' }, h('button', { class: 'btn primary', type: 'button', onclick: () => {
+      const g = {}; rows.forEach(({ p, f }) => { g[p.id] = { o: Number(f.o.value), n: f.n.value, s: f.s.value, t: f.t.value }; if (f.v) g[p.id].v = Number(f.v.value); if (f.d) g[p.id].d = Number(f.d.value); if (f.c) g[p.id].c = Number(f.c.value); });
+      save({ giai: g }, 'Đã lưu bảng giải');
+    } }, 'Lưu bảng giải')));
+
+  // 4. cash winners
+  const cash = panel('Người trúng tiền mặt', 'Khách nhắn admin kèm mã nhận thưởng (TM…). Kiểm tra mã ở đây trước khi chuyển tiền.',
+    d.cash.length ? table(['Mã', 'Giải', 'Email', 'Ngày trúng', 'Hạn nhận'], h('tbody', {}, d.cash.map((x) => h('tr', {}, td('Mã', h('b', {}, x.ma)), td('Giải', x.dai), td('Email', x.email), td('Ngày trúng', new Date(x.created).toLocaleString('vi-VN')), td('Hạn nhận', x.han)))), 'stack')
+      : empty('Chưa có ai trúng tiền mặt'));
+  return [top, set, tg, giai, cash];
 };
 
 // Ứng dụng & QR
